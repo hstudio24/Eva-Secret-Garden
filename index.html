@@ -943,7 +943,7 @@ html.vs-lock { overflow: hidden; }
   <!-- =====================================================================
        IN-PAGE TOAST NOTIFICATION CONTAINER
        ===================================================================== -->
-  <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 left-4 sm:left-auto sm:max-w-sm z-50 flex flex-col gap-2 pointer-events-none" aria-live="polite"></div>
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 left-4 sm:left-auto sm:max-w-sm z-[70] flex flex-col gap-2 pointer-events-none" aria-live="polite"></div>
 
   <!-- =====================================================================
        APPLICATION JAVASCRIPT
@@ -2146,7 +2146,10 @@ html.vs-lock { overflow: hidden; }
       validateCheckoutState();
     }
 
+    let cartCloseTimer = null;
     function openCartDrawer() {
+      clearTimeout(cartCloseTimer);
+      document.body.style.overflow = "hidden";
       const backdrop = document.getElementById("cart-drawer-backdrop");
       const drawer = document.getElementById("cart-drawer");
       backdrop.classList.remove("hidden");
@@ -2156,13 +2159,25 @@ html.vs-lock { overflow: hidden; }
       });
     }
 
+
+    // Escape closes the top-most layer: summary modal first, then the order bag drawer
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const modal = document.getElementById("summary-modal");
+      const backdrop = document.getElementById("cart-drawer-backdrop");
+      if (modal && !modal.classList.contains("hidden")) closeOrderSummaryModal();
+      else if (backdrop && !backdrop.classList.contains("hidden")) closeCartDrawer();
+    });
+
     function closeCartDrawer() {
       const backdrop = document.getElementById("cart-drawer-backdrop");
       const drawer = document.getElementById("cart-drawer");
       backdrop.classList.add("opacity-0");
       drawer.classList.add("translate-x-full");
-      setTimeout(() => {
+      clearTimeout(cartCloseTimer);
+      cartCloseTimer = setTimeout(() => {
         backdrop.classList.add("hidden");
+        document.body.style.overflow = "";
       }, 300);
     }
 
